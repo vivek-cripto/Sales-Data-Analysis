@@ -1,3 +1,53 @@
+/*
+===============================================================================
+  PROCEDURE:      silver.proc_load_silver()
+  PURPOSE:        Load and transform data from Bronze layer to Silver layer.
+  LOAD STRATEGY:  Full Load (TRUNCATE + INSERT)
+===============================================================================
+
+  TABLES PROCESSED:
+  -----------------------------------------------------------------------------
+
+  1. silver.country_code
+     - Trim whitespace from country names.
+     - Replace 'Unspecified' with 'N/A'.
+
+  2. silver.customer
+     - Remove records with NULL customer IDs.
+     - Remove duplicate customer-country combinations using ROW_NUMBER().
+     - Standardize country names.
+     - Replace 'Unspecified' with 'N/A'.
+
+  3. silver.product
+     - Combine product master records with products found in sales.
+     - Standardize product IDs and descriptions.
+     - Remove duplicate product IDs using ROW_NUMBER().
+     - Prioritize records with valid descriptions and available unit prices.
+     - Replace NULL or empty descriptions with 'UNKNOWN PRODUCT'.
+
+  4. silver.sales
+     - Standardize invoice numbers and product IDs.
+     - Clean and normalize product descriptions.
+     - Replace NULL or empty descriptions with 'UNKNOWN PRODUCT'.
+     - Convert invoice date strings into TIMESTAMP format.
+     - Retain NULL invoice dates and customer IDs.
+     - Standardize country names.
+     - Exclude records with quantity <= 0.
+     - Exclude records with unit_price <= 0.
+
+  EXECUTION LOGGING:
+  -----------------------------------------------------------------------------
+  - Display loading progress using RAISE NOTICE.
+  - Capture start and end time for each table load.
+  - Calculate individual table loading durations.
+  - Calculate total execution time.
+
+  EXECUTION:
+      CALL silver.proc_load_silver();
+
+===============================================================================
+*/
+
 CREATE OR REPLACE PROCEDURE silver.proc_load_silver()
 LANGUAGE plpgsql
 AS $$
