@@ -18,7 +18,7 @@ The application uses a modular structure, with database operations handled separ
 """
 
 from database import DATABASE
-import Analytics
+import analysis
 
 def connect_db():
     while True:
