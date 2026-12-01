@@ -7,7 +7,7 @@ CREATE TABLE silver.country_code(
 
 CREATE TABLE silver.customer(
 	customer_id INT,
-	country_id VARCHAR(50),
+	country VARCHAR(50),
 	dwh_create_time TIMESTAMP DEFAULT clock_timestamp()
 );
 
