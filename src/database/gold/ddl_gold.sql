@@ -184,14 +184,16 @@ ON d.full_date = s.invoice_date::DATE
 DROP VIEW IF EXISTS gold.filtered_sales
 CREATE VIEW gold.filtered_sales AS
 SELECT
-    sales_id,
-    invoice_no,
-    customer_key,
-    product_key,
-    date_key,
-    quantity,
-    unit_price,
-    total_amount
+    sales_key,
+	sales_id,
+	invoice_no,
+	product_key,
+	customer_key,
+	country_key,
+	date_key,
+	quantity,
+	unit_price,
+	total_amount
 FROM gold.fact_sales
 WHERE customer_key IS NOT NULL
 AND date_key IS NOT NULL;
@@ -215,6 +217,7 @@ WITH max_date AS(
         s.customer_key,
         MAX(d.full_date) AS last_purchase_date,
         md.reference_date,
+		s.country_key,
         (md.reference_date - MAX(d.full_date)) AS recency,
         COUNT(DISTINCT s.invoice_no) AS frequency,
         SUM(s.total_amount) AS monetary
@@ -224,7 +227,7 @@ WITH max_date AS(
     CROSS JOIN max_date md
     WHERE s.customer_key IS NOT NULL
       AND s.date_key IS NOT NULL
-    GROUP BY s.customer_key, md.reference_date
+    GROUP BY s.customer_key, md.reference_date, s.country_key
 ), RFM_score AS (
 SELECT *,
 	NTILE(5) OVER (ORDER BY recency DESC) AS r_score,
@@ -250,6 +253,7 @@ SELECT *,
 	END AS customer_segment
 FROM RFM_segment
 )
-SELECT * FROM customer_segment;
+
+
 
 
