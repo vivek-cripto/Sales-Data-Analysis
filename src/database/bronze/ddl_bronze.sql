@@ -16,11 +16,11 @@ CREATE TABLE bronze.product(
 
 CREATE TABLE bronze.sales(
 	sales_id INT,
-	invoice_no INT,
+	invoice_no VARCHAR(50),
 	product_id VARCHAR(50),
 	description TEXT,
 	quantity INT,
-	invoice_date TIMESTAMP,
+	invoice_date TEXT,
 	unit_price FLOAT,
 	customer_id INT,
 	country VARCHAR(50),
