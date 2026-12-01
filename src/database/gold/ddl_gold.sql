@@ -253,7 +253,7 @@ SELECT *,
 	END AS customer_segment
 FROM RFM_segment
 )
-
+SELECT * FROM customer_segment
 
 
 
